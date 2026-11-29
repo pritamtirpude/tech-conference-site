@@ -6,6 +6,10 @@ export default defineCliConfig({
     projectId,
     dataset,
   },
+  // Build assets with the same /studio prefix the studio is mounted under.
+  project: {
+    basePath: '/studio',
+  },
   // Default 3333 falls inside a Windows reserved port range (3307-3406), so bind elsewhere.
   server: {
     port: 4333,

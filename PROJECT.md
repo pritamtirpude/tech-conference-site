@@ -97,7 +97,7 @@ pnpm install              # from the root
 
 - Then: package renamed to `studio`; added `lint` (`eslint .`) and `typecheck` (`tsc --noEmit`) scripts and the `@repo/sanity` dependency.
 - **Seed data**: `apps/studio/seed/` holds the challenge's `data.json` + speaker avatars. `pnpm --filter studio import-data -- --dry-run` previews; without `--dry-run` it uploads avatars and writes all documents in one transaction via `scripts/import-starter-data.ts` (`sanity exec --with-user-token`, so it uses your `sanity login`). Idempotent (deterministic IDs like `speaker-sp_0`, `createOrReplace`), but it **overwrites Studio edits** to those documents. It pads times to `HH:mm` and generates speaker slugs.
-- `pnpm --filter studio dev` → http://localhost:4333 (set in `sanity.cli.ts`; Sanity's default 3333 sits in a Windows reserved port range, and 4333 doesn't clash with the frontend's 3000). `sanity build` → `apps/studio/dist/` (already in turbo outputs).
+- `pnpm --filter studio dev` → http://localhost:4333/studio (set in `sanity.cli.ts`; Sanity's default 3333 sits in a Windows reserved port range, and 4333 doesn't clash with the frontend's 3000). `sanity build` → `apps/studio/dist/` (already in turbo outputs).
 - `projectId`/`dataset` are hard-coded in `sanity.config.ts` and `sanity.cli.ts` (they're public identifiers, not secrets). Studio env vars must be prefixed `SANITY_STUDIO_`.
 - The studio has its own toolchain versions, separate from the frontend: ESLint 10 + `@sanity/eslint-config-studio`, TypeScript 5.x, and a `prettier` key in its `package.json` (`printWidth: 100`, `bracketSpacing: false`) that overrides the root Prettier config for studio files.
 
@@ -115,10 +115,14 @@ Other variables — none required. When adding more:
 
 ## Deployment (Vercel)
 
-- Import the Git repo in Vercel and set **Root Directory = `apps/frontend`** (Vercel detects the pnpm workspace + Turborepo and installs from the repo root). `apps/frontend/vercel.json` sets `framework: "tanstack-start"`. Nitro auto-selects the Vercel preset in Vercel's build environment (`VERCEL*` vars are in turbo `passThroughEnv` for that reason).
-- Sanity Studio is deployed separately (`sanity deploy` to `*.sanity.studio`, or a second Vercel project with Root Directory `apps/studio`).
-- Or CLI: `npm i -g vercel && vercel` (then `vercel --prod`).
+- One Vercel project with **services** (root `vercel.json`): `frontend` (`apps/frontend`, framework `tanstack-start`) and `studio` (`apps/studio`, framework `sanity`). Leave the project's Root Directory at the repo root. Build/runtime settings live per service, not at the top level.
+- Routing (rewrites, most specific first): `/studio` and `/studio/(.*)` → `studio`; everything else → `frontend`. The studio is mounted under `/studio`, so `apps/studio/sanity.config.ts` sets `basePath: '/studio'` and `sanity.cli.ts` sets `project.basePath: '/studio'` (assets build as `/studio/static/...`). Locally the studio is therefore at http://localhost:4333/studio.
+- No service bindings: the apps don't call each other (the frontend queries Sanity's API directly from server functions). Add a `bindings` entry on the calling service if that ever changes.
+- Production URL for SEO tags: set `VITE_SITE_URL` (build time) in Vercel.
+- Nitro auto-selects the Vercel preset in Vercel's build environment (`VERCEL*` vars are in turbo `passThroughEnv` for that reason).
+- Test all services together locally with `vercel dev`.
 - Locally `pnpm build` emits a Node server in `apps/frontend/.output/` (`node .output/server/index.mjs`).
+- The Studio can alternatively be deployed to `*.sanity.studio` with `sanity deploy`; add the deployed origin as a CORS origin in the Sanity project if it's served from Vercel.
 
 ## Key decisions
 
