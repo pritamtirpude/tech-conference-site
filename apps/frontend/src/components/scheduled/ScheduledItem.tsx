@@ -1,5 +1,6 @@
 import { useMyScheduleStore } from "#/store";
 import { cn } from "cn";
+import { motion } from "motion/react";
 import { useState } from "react";
 
 // Only the fields the card renders, so any query that supplies them
@@ -36,24 +37,32 @@ function ScheduledItem({ schedule, showDetails = true }: ScheduledItemProps) {
     setIsDetailsOpen((prevState) => !prevState);
   };
   return (
-    <div className="outline-dev-neutral-600 flex flex-col items-stretch outline md:flex-row">
-      <div className="flex items-center justify-center py-1.5 md:px-2.5">
-        <span
+    <motion.div
+      layout
+      className="outline-dev-neutral-600 flex flex-col items-stretch outline md:flex-row"
+    >
+      <motion.div
+        layout
+        className="flex items-center justify-center py-1.5 md:px-2.5"
+      >
+        <motion.span
+          layout="position"
           className="font-jetbrains-mono text-preset-6 flex items-center font-medium uppercase [writing-mode:horizontal-tb] md:rotate-180 md:[writing-mode:vertical-rl]"
           style={{
             color: schedule.track.color,
           }}
         >
           {schedule.track.name}
-        </span>
-      </div>
-      <div
+        </motion.span>
+      </motion.div>
+      <motion.div
+        layout
         className="flex w-full flex-col justify-center gap-3 p-6"
         style={{
           backgroundColor: schedule.track.color,
         }}
       >
-        <div className="flex w-full flex-col gap-2">
+        <motion.div layout="position" className="flex w-full flex-col gap-2">
           <span className="lg:text-chakra-preset-2 md:text-chakra-tablet-preset-2 text-chakra-mobile-preset-2 text-dev-neutral-900 font-bold lowercase">
             {schedule.title}
           </span>
@@ -68,9 +77,12 @@ function ScheduledItem({ schedule, showDetails = true }: ScheduledItemProps) {
               {schedule.speaker.company}
             </span>
           </div>
-        </div>
+        </motion.div>
         {showDetails && (
-          <div className={cn("block", isDetailsOpen && "hidden")}>
+          <motion.div
+            layout="position"
+            className={cn("block", isDetailsOpen && "hidden")}
+          >
             <button
               onClick={handleIsDetailOpen}
               className="font-jetbrains-mono text-preset-7 text-dev-neutral-600 flex cursor-pointer uppercase"
@@ -78,10 +90,14 @@ function ScheduledItem({ schedule, showDetails = true }: ScheduledItemProps) {
               <img src="/icons/icon-plus.svg" alt="icon plus" />
               <span>Show Details</span>
             </button>
-          </div>
+          </motion.div>
         )}
         {isDetailsOpen && (
-          <div>
+          <motion.div
+            layout="position"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+          >
             {schedule.description && (
               <p className="text-preset-6 font-jetbrains-mono text-dev-neutral-900">
                 {schedule.description}
@@ -99,32 +115,33 @@ function ScheduledItem({ schedule, showDetails = true }: ScheduledItemProps) {
               <img src="/icons/icon-minus.svg" alt="icon minus" />
               <span>Hide Details</span>
             </button>
-          </div>
+          </motion.div>
         )}
-      </div>
-      <div
+      </motion.div>
+      <motion.div
+        layout
         style={{
           backgroundColor: schedule.track.color,
         }}
         className="border-l-dev-neutral-900 flex flex-row items-center justify-between gap-2 border-t-3 border-dashed p-4 md:flex-col md:justify-center md:border-t-0 md:border-l-3"
       >
-        <div className="flex flex-col items-center">
+        <motion.div layout="position" className="flex flex-col items-center">
           <span className="text-preset-4 font-chakra-petch text-dev-neutral-900 font-bold">
             {schedule.startTime}
           </span>
           <span className="font-jetbrains-mono text-preset-7 text-dev-neutral-900">
             {schedule.endTime}
           </span>
-        </div>
-        <div>
+        </motion.div>
+        <motion.div layout="position">
           <img src="/icons/pattern-barcode.svg" alt="icon barcode" />
-        </div>
-        <div>
+        </motion.div>
+        <motion.div layout="position">
           <span className="font-jetbrains-mono text-preset-7 text-dev-neutral-900 uppercase">
             Day {schedule.day}
           </span>
-        </div>
-        <div>
+        </motion.div>
+        <motion.div layout="position">
           <button
             type="button"
             aria-pressed={isSaved}
@@ -164,9 +181,9 @@ function ScheduledItem({ schedule, showDetails = true }: ScheduledItemProps) {
               </svg>
             )}
           </button>
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   );
 }
 

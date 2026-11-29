@@ -1,11 +1,13 @@
-import { motion, MotionConfig } from "motion/react";
-import { useState } from "react";
+import { AnimatePresence, motion, MotionConfig } from "motion/react";
+import { useRef, useState } from "react";
+import MobileDropdown from "./MobileDropdown";
 
 function HamburgerMenu() {
   const [isOpen, setIsOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   const handleToggle = () => {
-    setIsOpen(!isOpen);
+    setIsOpen((prev) => !prev);
   };
   return (
     <MotionConfig
@@ -14,6 +16,7 @@ function HamburgerMenu() {
       }}
     >
       <button
+        ref={buttonRef}
         onClick={handleToggle}
         aria-label={isOpen ? "Close menu" : "Open menu"}
         aria-expanded={isOpen}
@@ -32,6 +35,14 @@ function HamburgerMenu() {
           className="bg-dev-neutral-100 h-0.5 w-8"
         />
       </button>
+      <AnimatePresence mode="popLayout">
+        {isOpen && (
+          <MobileDropdown
+            onClose={() => setIsOpen(false)}
+            toggleRef={buttonRef}
+          />
+        )}
+      </AnimatePresence>
     </MotionConfig>
   );
 }

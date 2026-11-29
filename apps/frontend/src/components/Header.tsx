@@ -3,11 +3,11 @@ import HamburgerMenu from "./HamburgerMenu";
 
 export default function Header() {
   return (
-    <header className="mx-auto w-full max-w-[1676px]">
+    <header className="border-dev-neutral-500 mx-auto w-full max-w-[1676px] border-b">
       <nav className="font-jetbrains-mono flex items-center justify-between py-6">
-        <div>
+        <Link to="/">
           <img src="/icons/logo.svg" alt="Tech Conference Logo" />
-        </div>
+        </Link>
         <ul className="hidden space-x-6 md:flex">
           <li>
             <Link

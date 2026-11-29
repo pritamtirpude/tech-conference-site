@@ -6,6 +6,10 @@ export default defineCliConfig({
     projectId,
     dataset,
   },
+  // Default 3333 falls inside a Windows reserved port range (3307-3406), so bind elsewhere.
+  server: {
+    port: 4333,
+  },
   deployment: {
     /**
      * Enable auto-updates for studios.

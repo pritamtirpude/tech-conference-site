@@ -1,7 +1,12 @@
 import useClickOutside from "#/hooks/useClickOutside";
 import { urlFor } from "#/lib/sanity-image";
+import { motion } from "motion/react";
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
+import {
+  dialogInitialState,
+  dialogOpenState,
+} from "./featured_speakers/animation_util";
 import type { SpeakerData } from "./featured_speakers/SpeakerItem";
 import ScheduledItem from "./scheduled/ScheduledItem";
 
@@ -23,9 +28,17 @@ function SpeakerModal({ onClose, speaker }: SpeakerModalProps) {
 
   const modal = (
     <>
-      <div className="bg-dev-neutral-900/80 fixed top-0 left-0 z-40 size-full backdrop-blur-sm" />
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        className="bg-dev-neutral-900/80 fixed top-0 left-0 z-40 size-full backdrop-blur-sm"
+      />
 
-      <dialog
+      <motion.dialog
+        initial={dialogInitialState}
+        animate={dialogOpenState}
+        exit={dialogInitialState}
         onCancel={(event) => {
           event.preventDefault();
           onClose();
@@ -88,7 +101,7 @@ function SpeakerModal({ onClose, speaker }: SpeakerModalProps) {
             <img src="/icons/icon-cross.svg" alt="icon cross" />
           </button>
         </div>
-      </dialog>
+      </motion.dialog>
     </>
   );
   return typeof document === "undefined"
