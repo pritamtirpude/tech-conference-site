@@ -21,12 +21,6 @@
     "prettier": "^3.8.1",
     "turbo": "^2.11.7"
   },
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "esbuild",
-      "lightningcss"
-    ]
-  },
   "intent": {
     "skills": [
       "@tanstack/devtools",

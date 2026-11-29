@@ -1,6 +1,7 @@
 import { scheduledHighlightsQueryOptions } from "#/queries/get-scheduled-highlights";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { LayoutGroup } from "motion/react";
 import ScheduledItem from "./ScheduledItem";
 
 function ScheduleList() {
@@ -10,13 +11,15 @@ function ScheduleList() {
 
   return (
     <>
-      <ul className="mt-6 flex flex-col items-stretch gap-4">
-        {scheduledHighligthsData.map((schedule) => (
-          <li key={schedule._id}>
-            <ScheduledItem schedule={schedule} />
-          </li>
-        ))}
-      </ul>
+      <LayoutGroup>
+        <ul className="mt-6 flex flex-col items-stretch gap-4">
+          {scheduledHighligthsData.map((schedule) => (
+            <li key={schedule._id}>
+              <ScheduledItem schedule={schedule} />
+            </li>
+          ))}
+        </ul>
+      </LayoutGroup>
 
       <div className="flex items-center justify-center">
         <Link

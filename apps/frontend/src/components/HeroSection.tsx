@@ -1,5 +1,6 @@
 import { urlFor } from "#/lib/sanity-image";
 import { conferenceQueryOptions } from "#/queries/get-conference";
+import { useUIStore } from "#/store";
 import { formatDate } from "#/utils/formatDates/formatDate";
 import { formatDateRange } from "#/utils/formatDates/formatDateRange";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -8,6 +9,27 @@ function HeroSection() {
   const { data: conferenceData } = useSuspenseQuery(conferenceQueryOptions());
   const speaker = conferenceData?.keynote?.speaker;
   const avatar = speaker?.avatar;
+  const keynote = conferenceData?.keynote;
+  const openSpeaker = useUIStore((state) => state.openSpeaker);
+
+  // The modal expects the same shape as the speaker queries: the speaker with
+  // their talk nested inside.
+  const handleViewTalk = () => {
+    if (!keynote?.speaker) return;
+    openSpeaker({
+      ...keynote.speaker,
+      talk: {
+        _id: keynote._id,
+        title: keynote.title,
+        description: keynote.description,
+        day: keynote.day,
+        startTime: keynote.startTime,
+        endTime: keynote.endTime,
+        location: keynote.location,
+        track: keynote.track,
+      },
+    });
+  };
   return (
     <section className="flex flex-col gap-8 xl:flex-row">
       <div className="bg-dev-neutral-100 px-8 py-5">
@@ -71,7 +93,12 @@ function HeroSection() {
           </div>
 
           <div className="mt-auto">
-            <button className="text-preset-5 group hover:shadow-dev-4 hover:text-dev-neutral-100 outline-dev-neutral-900 hover:bg-dev-neutral-900 font-jetbrains-mono shadow-dev-3 flex w-full cursor-pointer items-center justify-center gap-3 px-6 py-4 font-bold uppercase outline transition-colors duration-200 focus:outline-dashed md:w-auto">
+            <button
+              type="button"
+              onClick={handleViewTalk}
+              aria-haspopup="dialog"
+              className="text-preset-5 group hover:shadow-dev-4 hover:text-dev-neutral-100 outline-dev-neutral-900 hover:bg-dev-neutral-900 font-jetbrains-mono shadow-dev-3 flex w-full cursor-pointer items-center justify-center gap-3 px-6 py-4 font-bold uppercase outline transition-colors duration-200 focus:outline-dashed md:w-auto"
+            >
               View Talk{" "}
               <img
                 className="group-hover:invert"

@@ -22,13 +22,13 @@ Tech conference site as a pnpm + Turborepo monorepo: a TanStack Start (React) fr
 ```
 apps/
   frontend/   TanStack Start app (package name `frontend`) — everything under "Layout" below is relative to this folder
-  studio/     Sanity Studio (package name `studio`, dev on port 3333) — see "Sanity Studio"
+  studio/     Sanity Studio (package name `studio`, dev on port 4333) — see "Sanity Studio"
 packages/
   sanity/     `@repo/sanity` — Sanity code shared by frontend + studio
 turbo.json    task pipeline: build, dev, preview, lint, typecheck
 ```
 
-- Root `package.json` holds only workspace tooling: `turbo`, `prettier` (+ shared `prettier.config.js`), `@tanstack/intent` and its `intent.skills` allowlist, `pnpm.onlyBuiltDependencies` (pnpm only honours this at the root).
+- Root `package.json` holds only workspace tooling: `turbo`, `prettier` (+ shared `prettier.config.js`), `@tanstack/intent` and its `intent.skills` allowlist. Build-script approvals live in `pnpm-workspace.yaml` → `allowBuilds`.
 - Each app owns its own ESLint config, tsconfig and runtime deps.
 - **`@repo/sanity` is an internal package with no build step**: `exports` points at `./src/index.ts`, and each consumer's bundler (Vite in both apps) compiles it. Consumers depend on it with `"@repo/sanity": "workspace:^"` (both apps already do). Only its `typecheck` script exists, and Turbo runs it before the apps' typecheck (`^typecheck`). Keep it to genuinely shared code — schema definitions, generated types, GROQ queries, shared constants — not app-specific code.
 - After adding a new workspace package, run a plain `pnpm install` from the root; `pnpm --filter x add` doesn't create the new package's own `node_modules`.
@@ -62,7 +62,7 @@ pnpm install
 | Data            | TanStack Query + `@tanstack/react-router-ssr-query` SSR dehydrate    |
 | Styling         | Tailwind CSS v4 (`@tailwindcss/vite`)                                |
 | Toolchain       | ESLint (`@tanstack/eslint-config`) + Prettier                        |
-| Package manager | pnpm 9 workspaces (`apps/*`, `packages/*`)                           |
+| Package manager | pnpm 12 workspaces (`apps/*`, `packages/*`)                           |
 | Monorepo tasks  | Turborepo 2 (`turbo.json`)                                           |
 | CMS             | Sanity Studio v6 in `apps/studio` (project `2ucm6pnj`, `production`) |
 | Deployment      | Vercel via Nitro (`nitro/vite` plugin + `vercel.json`)               |
@@ -97,13 +97,17 @@ pnpm install              # from the root
 
 - Then: package renamed to `studio`; added `lint` (`eslint .`) and `typecheck` (`tsc --noEmit`) scripts and the `@repo/sanity` dependency.
 - **Seed data**: `apps/studio/seed/` holds the challenge's `data.json` + speaker avatars. `pnpm --filter studio import-data -- --dry-run` previews; without `--dry-run` it uploads avatars and writes all documents in one transaction via `scripts/import-starter-data.ts` (`sanity exec --with-user-token`, so it uses your `sanity login`). Idempotent (deterministic IDs like `speaker-sp_0`, `createOrReplace`), but it **overwrites Studio edits** to those documents. It pads times to `HH:mm` and generates speaker slugs.
-- `pnpm --filter studio dev` → http://localhost:3333 (no clash with the frontend's 3000). `sanity build` → `apps/studio/dist/` (already in turbo outputs).
+- `pnpm --filter studio dev` → http://localhost:4333 (set in `sanity.cli.ts`; Sanity's default 3333 sits in a Windows reserved port range, and 4333 doesn't clash with the frontend's 3000). `sanity build` → `apps/studio/dist/` (already in turbo outputs).
 - `projectId`/`dataset` are hard-coded in `sanity.config.ts` and `sanity.cli.ts` (they're public identifiers, not secrets). Studio env vars must be prefixed `SANITY_STUDIO_`.
 - The studio has its own toolchain versions, separate from the frontend: ESLint 10 + `@sanity/eslint-config-studio`, TypeScript 5.x, and a `prettier` key in its `package.json` (`printWidth: 100`, `bracketSpacing: false`) that overrides the root Prettier config for studio files.
 
 ## Environment variables
 
-None required yet. When adding them:
+**`VITE_SITE_URL`** — public origin (e.g. `https://your-domain.com`, no trailing slash), read at build time by `src/lib/seo.ts` for canonical/`og:url`/`og:image` URLs. When unset those tags are omitted. Set it in Vercel for the Production scope.
+
+No install-time secrets: the Motion+ private-registry dependency (`motion-plus`) and its `.npmrc`/`MOTION_TOKEN` setup were removed (nothing imported it; animations use the public `motion` package).
+
+Other variables — none required. When adding more:
 
 - Secrets: read via `process.env.X` **only inside `createServerFn` / server routes** (loaders are isomorphic).
 - Client-exposed values must be prefixed `VITE_` and read via `import.meta.env.VITE_X`.
@@ -123,12 +127,12 @@ None required yet. When adding them:
 
 ## Known gotchas
 
-- **pnpm 9 vs `allowBuilds`**: `pnpm-workspace.yaml` still has the pnpm 10+ `allowBuilds` key from the scaffold; pnpm 9 ignores it and uses root `package.json` → `pnpm.onlyBuiltDependencies`. Keep both in sync until you upgrade pnpm (then also bump `packageManager`, which Turbo requires).
+- **pnpm 12 and `allowBuilds`**: `packageManager` is `pnpm@12.18.0`. pnpm no longer reads `pnpm.onlyBuiltDependencies` from the root `package.json` (it warns and ignores it); build-script approvals are `allowBuilds` in `pnpm-workspace.yaml`. A new dependency with a build script makes `pnpm install` fail with `ERR_PNPM_IGNORED_BUILDS` until you set it to `true`/`false` there.
 - **`pnpm add -w` only links the root**: after moving packages around, run a plain `pnpm install` so every workspace gets its `node_modules`.
 - **Intent install is interactive by default**: it refuses to run until `package.json` → `intent.skills` lists allowed skill sources. The allowlist was added manually; use `pnpm exec intent install --review` to change it.
 - **Intent writes to AGENTS.md**: re-running `intent install` inserts its `intent-skills` block into AGENTS.md (which holds the mentor-persona guide). The block's canonical copy lives at the top of this file; remove the duplicate from AGENTS.md if it reappears.
 - Peer warning: `@tanstack/eslint-config` pulls `@eslint/js@10` which wants eslint 10; eslint 9 works fine for now.
-- `unrs-resolver` build script is ignored by pnpm; harmless unless eslint import resolution misbehaves (then add it to `onlyBuiltDependencies` and `pnpm rebuild`).
+- `unrs-resolver` is set to `false` in `allowBuilds` (build script skipped); harmless unless eslint import resolution misbehaves (then set it to `true` and `pnpm rebuild`).
 - Rolldown "use client" directive warnings during build are expected and harmless.
 
 ## Next steps

@@ -1,11 +1,20 @@
 import SpeakerItem from "#/components/featured_speakers/SpeakerItem";
 import SpeakerModal from "#/components/SpeakerModal";
+import { seo } from "#/lib/seo";
 import { allSpeakersQueryOptions } from "#/queries/get-speakers";
 import { useUIStore } from "#/store";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { AnimatePresence } from "motion/react";
 
 export const Route = createFileRoute("/speakers")({
+  head: () =>
+    seo({
+      title: "Speakers – DevConf 2026",
+      description:
+        "Meet the DevConf 2026 speakers: engineers and designers from leading companies sharing talks on frontend, performance, accessibility and tooling.",
+      path: "/speakers",
+    }),
   loader: async ({ context }) => {
     await context.queryClient.query(allSpeakersQueryOptions());
   },
@@ -31,9 +40,11 @@ function RouteComponent() {
           </li>
         ))}
       </ul>
-      {selectedSpeaker && (
-        <SpeakerModal speaker={selectedSpeaker} onClose={closeSpeaker} />
-      )}
+      <AnimatePresence>
+        {selectedSpeaker && (
+          <SpeakerModal speaker={selectedSpeaker} onClose={closeSpeaker} />
+        )}
+      </AnimatePresence>
     </section>
   );
 }

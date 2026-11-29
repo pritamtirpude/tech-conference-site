@@ -1,10 +1,12 @@
 import ScheduledItem from "#/components/scheduled/ScheduledItem";
+import { seo } from "#/lib/seo";
 import { allSchedulesQueryOptions } from "#/queries/get-scheduled-highlights";
+import { useMyScheduleStore } from "#/store";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { cn } from "cn";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useState } from "react";
-import { useMyScheduleStore } from "#/store";
 
 const DAYS = [1, 2, 3];
 const Tracks = [
@@ -32,6 +34,13 @@ type ScheduleSearch = {
 };
 
 export const Route = createFileRoute("/schedule")({
+  head: () =>
+    seo({
+      title: "Schedule – DevConf 2026",
+      description:
+        "Browse the full DevConf 2026 schedule: three days of talks across Frontend, Performance, Accessibility and Tooling tracks. Filter by day or track and save sessions to your own schedule.",
+      path: "/schedule",
+    }),
   // Invalid or unknown values are treated as "no filter" so stale shared
   // links still render the full schedule instead of an error.
   validateSearch: (search: Record<string, unknown>): ScheduleSearch => {
@@ -99,7 +108,7 @@ function Schedules() {
         // Schedule
       </h1>
 
-      <div className="mt-6 flex items-center gap-2.5">
+      <div className="mt-6 flex flex-wrap items-center gap-2.5">
         <div className="flex items-center gap-2.5">
           {DAYS.map((d) => (
             <button
@@ -120,7 +129,7 @@ function Schedules() {
         </div>
         <div className="bg-dev-neutral-500 h-6 w-px" />
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           {Tracks.map((trackItem) => (
             <button
               key={trackItem.value}
@@ -164,14 +173,36 @@ function Schedules() {
       </div>
 
       <div className="bg-dev-neutral-500 mt-6 h-px w-full" />
+      <MotionConfig reducedMotion="user">
+        <ul className="mt-6 flex flex-col gap-4">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {schedulesData.map((schedule) => (
+              <motion.li
+                key={schedule._id}
+                layout="position"
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.95 }}
+                transition={{ type: "spring", duration: 0.45, bounce: 0.15 }}
+              >
+                <ScheduledItem schedule={schedule} />
+              </motion.li>
+            ))}
+          </AnimatePresence>
+        </ul>
+      </MotionConfig>
 
-      <ul className="mt-6 flex flex-col gap-4">
-        {schedulesData.map((schedule) => (
-          <li key={schedule._id}>
-            <ScheduledItem schedule={schedule} />
-          </li>
-        ))}
-      </ul>
+      <div role="status" className="mt-6">
+        {schedulesData.length === 0 && (
+          <p className="font-jetbrains-mono text-preset-5 text-dev-neutral-100">
+            {mySchedule && savedIds.length === 0
+              ? "Your schedule is empty. Star a session to add it here."
+              : mySchedule
+                ? "None of your saved sessions match these filters."
+                : "No sessions match these filters."}
+          </p>
+        )}
+      </div>
     </section>
   );
 }
