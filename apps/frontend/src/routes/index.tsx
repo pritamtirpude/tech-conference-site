@@ -2,7 +2,7 @@ import FeaturedSpeakers from "#/components/featured_speakers";
 import HeroSection from "#/components/HeroSection";
 import ScheduledHighLights from "#/components/scheduled";
 import Tracks from "#/components/tracks";
-import { SITE_NAME, seo } from "#/lib/seo";
+import { SITE_NAME, SITE_URL, seo } from "#/lib/seo";
 import { conferenceQueryOptions } from "#/queries/get-conference";
 import {
   allSpeakersQueryOptions,
@@ -46,6 +46,7 @@ export const Route = createFileRoute("/")({
                 "@context": "https://schema.org",
                 "@type": "Event",
                 name: SITE_NAME,
+                url: SITE_URL,
                 description: conference.tagline ?? undefined,
                 startDate: conference.startDate,
                 endDate: conference.endDate,
