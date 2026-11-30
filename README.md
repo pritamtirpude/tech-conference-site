@@ -1,213 +1,174 @@
-Welcome to your new TanStack Start app!
+# Tech Conference Site
 
-# Getting Started
+A multi-page conference website with a home page, a filterable schedule and a speakers directory. Content is managed in Sanity and rendered with TanStack Start. The idea comes from the [Tech Conference Site challenge on Frontend Mentor](https://www.frontendmentor.io/challenges/tech-conference-site).
 
-To run this application:
+## Table of contents
+
+- [Tech Conference Site](#tech-conference-site)
+  - [Table of contents](#table-of-contents)
+  - [Overview](#overview)
+    - [The challenge](#the-challenge)
+      - [Home Page](#home-page)
+      - [Schedule](#schedule)
+      - [Speakers](#speakers)
+      - [UI \& Accessibility](#ui--accessibility)
+    - [Screenshots](#screenshots)
+      - [Desktop (1440px)](#desktop-1440px)
+      - [Tablet (768px)](#tablet-768px)
+      - [Mobile (375px)](#mobile-375px)
+    - [Links](#links)
+  - [My process](#my-process)
+    - [Built with](#built-with)
+    - [Project structure](#project-structure)
+    - [Getting started](#getting-started)
+    - [What I learned](#what-i-learned)
+    - [Continued development](#continued-development)
+    - [Useful resources](#useful-resources)
+    - [AI Collaboration](#ai-collaboration)
+  - [Author](#author)
+
+## Overview
+
+### The challenge
+
+Users should be able to:
+
+#### Home Page
+
+- See the conference brand, tagline, dates, and venue in the hero section
+- View the featured keynote, including the speaker, talk title, and session time
+- Browse the conference tracks with their names and descriptions
+- See a grid of featured speakers, each card linking through to the speakers page
+- Browse the schedule highlights with key talks pulled from across the three days
+- Use call-to-action links to navigate to the full schedule and speakers pages
+
+#### Schedule
+
+- View the full conference schedule organised by day
+- Filter the schedule by day (Day 01, Day 02, or Day 03)
+- Filter the schedule by track (Frontend, Performance, A11y, or Tooling), with multiple track filters active at once
+- Combine day and track filters to narrow down the list
+- Expand and collapse each talk to show or hide its description and location
+- Save talks to a personal "My Schedule" using the bookmark button on each talk
+- Filter the schedule to show only saved talks via the "My Schedule" filter
+- Clear all active filters with the "Clear" button
+
+#### Speakers
+
+- Browse all speakers in a responsive card grid, each card showing the speaker's photo, name, role, company, and the title of their talk
+- Open a modal for any speaker to read their full bio and see their session
+- Save the speaker's talk to "My Schedule" directly from inside the modal
+- Close the modal by clicking the close button, clicking the overlay, or pressing Escape
+
+#### UI & Accessibility
+
+- View the optimal layout for the interface depending on their device's screen size
+- See hover and focus states for all interactive elements on the page
+- Navigate the entire site using only their keyboard
+
+### Screenshots
+
+Full-page captures of the home page at each breakpoint.
+
+#### Desktop (1440px)
+
+![Home page on desktop](./docs/screenshots/desktop.png)
+
+#### Tablet (768px)
+
+![Home page on tablet](./docs/screenshots/tablet.png)
+
+#### Mobile (375px)
+
+![Home page on mobile](./docs/screenshots/mobile.png)
+
+### Links
+
+- Repository: [github.com/pritamtirpude/tech-conference-site](https://github.com/pritamtirpude/tech-conference-site)
+- Live Site URL: [DevHorizon](https://dev-horizon-site.vercel.app/)
+
+## My process
+
+### Built with
+
+- Semantic HTML5 markup
+- Mobile-first workflow
+- [TanStack Start](https://tanstack.com/start) - Full-stack React framework (SSR, server functions)
+- [TanStack Router](https://tanstack.com/router) - File-based routing
+- [TanStack Query](https://tanstack.com/query) - Data fetching and caching, with SSR dehydration
+- [React 19](https://react.dev/) - UI library
+- [TypeScript](https://www.typescriptlang.org/) - Strict mode
+- [Tailwind CSS v4](https://tailwindcss.com/) - Styling, with CSS custom properties for theming
+- [Motion](https://motion.dev/) - Animations
+- [Zustand](https://zustand.docs.pmnd.rs/) - "My Schedule" state, persisted to `localStorage`
+- [Sanity](https://www.sanity.io/) - Headless CMS (Studio v6) for speakers, sessions and tracks
+- [Turborepo](https://turbo.build/repo) + [pnpm workspaces](https://pnpm.io/workspaces) - Monorepo tooling
+- [Vercel](https://vercel.com/) + [Nitro](https://nitro.build/) - Deployment
+- ESLint (`@tanstack/eslint-config`) and Prettier
+
+### Project structure
+
+```
+apps/
+  frontend/   TanStack Start site (port 3000)
+  studio/     Sanity Studio (http://localhost:4333/studio)
+packages/
+  sanity/     @repo/sanity: schemas, types and GROQ queries shared by both apps
+```
+
+The frontend queries Sanity from server functions, so the CMS client stays on the server. Routes live in `apps/frontend/src/routes` (`index`, `schedule`, `speakers`). The site also ships SEO tags, `sitemap.xml`, `robots.txt`, and custom loading, error and 404 pages.
+
+On Vercel the frontend and the Studio are deployed as two services of one project, with the Studio mounted at `/studio`.
+
+### Getting started
 
 ```bash
 pnpm install
-pnpm dev
+pnpm dev          # frontend on http://localhost:3000
 ```
 
-# Building For Production
-
-To build this application for production:
+Other scripts, run from the repo root:
 
 ```bash
-pnpm build
+pnpm --filter studio dev   # Sanity Studio on http://localhost:4333/studio
+pnpm build                 # production build
+pnpm typecheck             # tsc --noEmit per app
+pnpm lint                  # ESLint per app
+pnpm check                 # Prettier check
 ```
 
-## Styling
+To load the starter speakers and sessions into your own Sanity dataset, run `pnpm --filter studio import-data -- --dry-run` to preview, then without `--dry-run` to import. It needs `npx sanity login` first and overwrites edits to those documents.
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+For absolute canonical and Open Graph URLs, set `VITE_SITE_URL` (for example `https://your-domain.com`, no trailing slash) at build time.
 
-### Removing Tailwind CSS
+### What I learned
 
-If you prefer not to use Tailwind CSS:
+- **Typed data flow with TanStack Start:** `createServerFn` for server-only work, `queryOptions` shared between the route loader (`ensureQueryData`) and the component (`useSuspenseQuery`), so SSR and client navigation use one cache key.
+- **Monorepo with a shared internal package:** `@repo/sanity` has no build step; each app's bundler compiles it, and Turbo runs its typecheck before the apps'.
+- **Client state that survives reloads:** the saved "My Schedule" talks store only ids in Zustand's `persist` middleware and are rehydrated on the client, which avoids SSR hydration mismatches.
+- **Accessible modals and filters:** focus handling, Escape and overlay closing, and keyboard-operable controls.
+- **Turbo strict env mode:** any env var a build reads must be declared in `turbo.json`, or it is filtered out.
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
+### Continued development
 
-## Linting & Formatting
+- Add automated tests (there is no test runner yet), starting with the schedule filtering logic.
+- Run automated accessibility audits and test with a screen reader.
+- Add a dedicated page for each speaker.
 
+### Useful resources
 
-This project uses [eslint](https://eslint.org/) and [prettier](https://prettier.io/) for linting and formatting. Eslint is configured using [tanstack/eslint-config](https://tanstack.com/config/latest/docs/eslint). The following scripts are available:
+- [TanStack Start docs](https://tanstack.com/start/latest) - Server functions, SSR and deployment.
+- [TanStack Query SSR guide](https://tanstack.com/query/latest/docs/framework/react/guides/ssr) - How dehydration and hydration work with a router.
+- [Sanity docs](https://www.sanity.io/docs) - Schemas, GROQ and Studio configuration.
+- [Turborepo docs](https://turbo.build/repo/docs) - Task pipelines, caching and environment modes.
 
-```bash
-pnpm lint
-pnpm format
-pnpm check
-```
+### AI Collaboration
 
+I used Claude Code as a mentor-style pair while building this. The repo's `AGENTS.md` tells it to discuss trade-offs and approaches rather than hand over finished solutions, and `CLAUDE.md` / `PROJECT.md` give it the project context.
 
-## Deploy to Vercel
+_Add a line or two on what worked well and what didn't._
 
-1. Push this repo to GitHub, GitLab, or Bitbucket
-2. In Vercel, choose **Add New > Project** and import the repo
-3. Keep the detected TanStack Start framework settings
-4. Add production values from `.env.example` under **Settings > Environment Variables**
-5. Deploy
+## Author
 
-Vercel runs the build script and deploys Nitro's output as Vercel Functions and
-static assets. The included `vercel.json` makes framework detection explicit.
-
-Variables prefixed with `VITE_` are included in the browser bundle. Keep secrets
-unprefixed so they remain server-only.
-
-
-
-## Routing
-
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
-
-### Adding A Route
-
-To add a new route to your application just add a new file in the `./src/routes` directory.
-
-TanStack will automatically generate the content of the route file for you.
-
-Now that you have two routes you can use a `Link` component to navigate between them.
-
-### Adding Links
-
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
-
-```tsx
-import { Link } from "@tanstack/react-router";
-```
-
-Then anywhere in your JSX you can use it like so:
-
-```tsx
-<Link to="/about">About</Link>
-```
-
-This will create a link that will navigate to the `/about` route.
-
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
-
-### Using A Layout
-
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
-
-Here is an example layout that includes a header:
-
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
-
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
-
-## Server Functions
-
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
-
-```tsx
-import { createServerFn } from '@tanstack/react-start'
-
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
-
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
-}
-```
-
-## API Routes
-
-You can create API routes by using the `server` property in your route definitions:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
-
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
-
-## Data Fetching
-
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
-
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+- GitHub - [@pritamtirpude](https://github.com/pritamtirpude)
+- Frontend Mentor - [FrontendMentor](https://www.frontendmentor.io/profile/pritamtirpude)
