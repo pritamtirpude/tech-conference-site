@@ -166,7 +166,6 @@ For absolute canonical and Open Graph URLs, set `VITE_SITE_URL` (for example `ht
 
 I used Claude Code as a mentor-style pair while building this. The repo's `AGENTS.md` tells it to discuss trade-offs and approaches rather than hand over finished solutions, and `CLAUDE.md` / `PROJECT.md` give it the project context.
 
-_Add a line or two on what worked well and what didn't._
 
 ## Author
 
